@@ -1,0 +1,18 @@
+7 December 2026 — local accounts and alert archive
+
+Validation: .venv/bin/python -m unittest -v
+Result: 22 tests passed (final run: 8.086 seconds).
+JavaScript syntax: node --check dashboard.js passed.
+
+New automated checks cover password hashing/file permissions, first-run setup,
+blocked anonymous access, persisted accounts, sign-out invalidation, session
+expiry, request token/origin guards, login throttling, admin/reviewer account
+permissions, duplicate usernames, server-bound decision identity, and replay
+without duplicate alerts or lost decisions.
+
+Isolated browser check: admin sign-in and sign-out; rejected alert moved from
+Current to Past; All alerts search by alert ID; Rejected status filter; admin-only
+account-management panel. No real user credentials were created during QA.
+
+Scope: local loopback app; no production security assessment or real enforcement.
+Passwords/account records, generated models and local history are not versioned.

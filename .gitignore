@@ -20,3 +20,7 @@ dashboard-data/
 *.zip
 # Document QA renders; final documents and figures are versioned
 **/*render*/
+
+# Local account hashes must never be uploaded
+admin.json
+admin.tmp

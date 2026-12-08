@@ -51,12 +51,12 @@ Enter your reviewer name, choose a duration and destination scope, then
 click Approve or Reject. Approved rules appear with a countdown and Undo.
 Use 15 seconds to demonstrate expiry quickly. The server reconciles expiry
 every second, even when the browser is closed. Keep Terminal running.
-Press Ctrl+C to stop. Restart for a fresh demo session.
+Press Ctrl+C to stop. Restart retains accounts and history.
 
 The dashboard trains its own model from synthetic data at startup and uses
 the existing Python rule backend. Decisions are actual user clicks; packet
-blocking remains simulated. Reviewer names are not authenticated identities.
-Default session data is temporary. To retain rules and audit history use:
+blocking remains simulated. Decisions use the authenticated local account.
+Default session data is saved in dashboard-data/. To retain rules and audit history use:
   .venv/bin/python dashboard.py --data-dir dashboard-data
 The server must be running for expiry cleanup; reopening reconciles it.
 
@@ -72,3 +72,13 @@ Alerts show Review needed and the percentage above the alert cutoff.
 Percentage = (anomaly score - cutoff) / cutoff * 100, for positive cutoffs.
 This is a relative model-score margin, not attack probability or severity.
 Raw scores remain visible below for technical reference.
+
+LOCAL ACCOUNTS AND HISTORY (7 December 2026)
+The dashboard now requires first-run Administrator setup and subsequent sign-in.
+Administrators can create Administrator or Reviewer accounts in Manage accounts.
+Reviewers can review alerts and make decisions but cannot manage accounts.
+Passwords are hashed; decisions use the signed-in username. No default login.
+Accounts and alert history persist in dashboard-data/ (excluded from GitHub).
+Use Current / Past / All alerts with search and status filters to browse history.
+Expiry timestamps now use Central Time too. See the root README.md for current
+account, persistence, and test details; older report snapshots predate this update.

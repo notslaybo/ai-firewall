@@ -3,7 +3,7 @@ TEAM DOWN SOUTH - LIVE DASHBOARD WALKTHROUGH
 1. Run .venv/bin/python dashboard.py and open http://127.0.0.1:8765.
 2. Explain: synthetic traffic; Isolation Forest; simulated rules.
 3. Show alert scores and the validation cutoff. Scores are not probabilities.
-4. Enter a reviewer name and choose a 15-second duration.
+4. Create the first Administrator or sign in, then choose a 15-second duration.
 5. Select a destination scope and approve the alert.
 6. Show the active rule and click Undo.
 7. Reject another alert and show the recorded decision in history.
@@ -27,3 +27,11 @@ PRESENTATION UI UPDATES (7 December 2026)
   normalized by the training median (minimum denominator 1). This is contextual
   evidence, not an explanation of each feature's contribution to the model score.
 - A highlighted status message confirms approval, rejection, undo, and expiry.
+
+ACCOUNTS AND ARCHIVE
+- First launch: create your own local Administrator. Future visits require login.
+- Administrators can create Administrator or Reviewer accounts in Manage accounts.
+- Current = needs review / active rules; Past = rejected / reversed / expired.
+- All alerts, search and status filters cover the retained local archive.
+- Accounts and history survive restart in dashboard-data/ and never go to GitHub.
+- The server records the signed-in username; do not type a separate reviewer name.

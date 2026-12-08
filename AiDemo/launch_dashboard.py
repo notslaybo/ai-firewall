@@ -17,7 +17,11 @@ def is_dashboard(port):
         # Bypass proxy settings for this loopback-only application.
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with opener.open(f'http://127.0.0.1:{port}/', timeout=1) as response:
-            return b'<title>Team Down South \xc2\xb7 Firewall review</title>' in response.read(16384)
+            if b'<title>Team Down South \xc2\xb7 Firewall review</title>' not in response.read(16384):
+                return False
+        import json
+        with opener.open(f'http://127.0.0.1:{port}/api/session', timeout=1) as response:
+            return json.load(response).get('auth_enabled') is True
     except (OSError, urllib.error.URLError):
         return False
 
