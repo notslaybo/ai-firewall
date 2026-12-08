@@ -1,0 +1,25 @@
+name: Experimental collector checks
+on:
+  push:
+    branches: [feature/real-log-import]
+    paths: ['collector/**', '.github/workflows/collector.yml']
+  pull_request:
+    paths: ['collector/**', '.github/workflows/collector.yml']
+permissions:
+  contents: read
+jobs:
+  offline-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ['3.9', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ./collector
+      - run: ai-firewall-collector --help
+      - run: python -m unittest discover -s collector/tests -v

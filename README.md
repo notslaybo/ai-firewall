@@ -86,3 +86,11 @@ Passwords are stored as salted PBKDF2-SHA256 hashes (600,000 iterations), with a
 **Current** shows undecided alerts and active rules. **Past** shows rejected alerts and rules that were reversed or expired. **All alerts** shows both, with source/destination/port/ID search and status filters. Pages contain five matches, newest traffic windows first. The alert archive is separate from the latest 100 audit events. The replay uses the same synthetic dataset on startup and avoids duplicate alerts; it is not collecting new live traffic.
 
 The ignored `AiDemo/dashboard-data/` folder holds accounts, model/data artifacts, alerts, rules, and audit history. Keep it to retain history. Do not upload or share it. The repository includes no user accounts or session cookies. This release does not migrate older temporary sessions, which were not retained by the earlier launcher. Use a password manager; a self-service password reset is not included in this version.
+
+## Experimental live collector branch
+
+This feature branch adds an installable macOS/Linux collector under `collector/`.
+See [collector setup](collector/README.md) and [development progress](docs/LIVE_COLLECTION_PROGRESS.md).
+The collector produces real metadata CSVs; automatic dashboard ingestion and
+real-data calibration are still pending. The presentation dashboard remains
+unchanged, and this work is not merged into `main`.
