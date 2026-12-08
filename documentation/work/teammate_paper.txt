@@ -1,0 +1,775 @@
+=== PAGE 1 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  1
+REACT. RESTRICT. REASSURE.
+ADAPTIVE FIREWALLS
+An AI Network-Anomaly Prototype with an Interactive 
+Administrator Dashboard and Reversible, Temporary Simulated 
+Firewall Rules
+TEAM DOWN SOUTH
+Jaydon Linsey • Arianna Bell • Peyton Bethune • Chiemela Uzoigwe • Majesty Milligan
+Technical Project Paper
+Fall 2026
+Prepared from the team’s project presentation, competitive analysis, and prototype feature 
+documentation
+
+=== PAGE 2 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  2
+Table of Contents
+Executive Summary
+1. Introduction and Project Context
+2. Problem Overview
+3. Project Goals, Scope, and Users
+4. Research Approach and Competitive Landscape
+5. Competitive Analysis Findings
+6. Proposed Value Proposition and Design Principles
+7. Prototype Architecture
+8. Data Collection and Synthetic Traffic
+9. Feature Engineering: Six Traffic Features
+10. Isolation Forest Detection
+11. Training, Validation, and Test Design
+12. Baselines and Evaluation Metrics
+13. Alert Generation and Evidence
+14. Administrator Review and Rule Lifecycle
+15. Browser Dashboard Design
+16. Security, Privacy, and Responsible Use
+17. Testing, Verification, and Reproducibility
+18. Progress Timeline After Midterm
+19. Demonstration Walkthrough
+20. Limitations and Risks
+21. Future Work and Recommendations
+22. Conclusion
+References
+Appendix A. Presentation Talking Points
+Appendix B. Glossary
+Note: Page numbers are intentionally omitted from this editable contents list; update the table of 
+contents after final formatting in Word if automatic page numbering is desired.
+
+=== PAGE 3 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  3
+Executive Summary
+Team Down South developed an adaptive firewall prototype intended to help security and IT teams 
+recognize unusual network behavior and make safer response decisions. The project addresses a 
+practical tension: network activity changes over time, but firewall rules require ongoing inspection and 
+review. A rule that is too permissive may fail to constrain suspicious activity; a rule that is too broad or 
+poorly timed may interrupt legitimate work.
+The prototype uses flow metadata rather than packet contents. It builds six aggregate traffic features 
+and applies an Isolation Forest model to flag unusual patterns. The team also compares the model with 
+fixed and tuned connection-count thresholds so that the value of machine learning is evaluated against 
+simpler alternatives. The project uses synthetic traffic and separate training, validation, and test 
+partitions. Reported evaluation measures include precision, recall, F1 score, false alerts, and missed 
+suspicious samples.
+Detection is not treated as an automatic command to block. Instead, an alert carries supporting 
+evidence into a human review workflow. A reviewer can approve or reject a narrowly scoped 
+simulated rule, choose a temporary duration, and later undo the action. Expiry and audit events make 
+the lifecycle visible. The browser dashboard adds a visual review queue, traffic evidence, destination-
+scope selection, reviewer labels, active-rule countdowns, decision history, and summary counters. A 
+terminal demonstration presents the workflow end to end.
+The project package reports 18 passing automated tests, setup instructions, a presentation 
+walkthrough, verification results, and a downloadable ZIP. These are meaningful prototype milestones, 
+but they do not establish production security effectiveness. Traffic is synthetic, enforcement is 
+simulated, reviewer names are labels rather than authenticated identities, and the system does not 
+capture live traffic or block real packets.
+The central contribution is therefore a demonstrable decision workflow—not a claim to replace 
+commercial firewalls. The intended presentation description is: “An AI network-anomaly prototype 
+with an interactive administrator dashboard and reversible, temporary simulated firewall rules.”
+ Primary idea: make unusual traffic easier to understand before an administrator acts.
+ Safety posture: alert-only detection followed by explicit administrator approval.
+ Demonstrated response: scoped, temporary, simulated rules with undo, expiry, and audit history.
+ Evidence boundary: 18 passing tests and synthetic experiments; real-network performance remains 
+unverified.
+
+=== PAGE 4 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  4
+1. Introduction and Project Context
+Modern networks support users, applications, devices, cloud services, backups, software updates, and 
+administrative operations. Their traffic patterns are not static. New services appear, workloads change, 
+and legitimate systems may suddenly communicate with destinations they have not contacted before. 
+Security teams must distinguish meaningful deviations from ordinary operational change.
+Team Down South frames its project around the administrative effort involved in maintaining firewall 
+rules. The presentation states that current firewall rules need ongoing inspection and review. It 
+identifies security and IT teams responsible for keeping networks both available and protected as the 
+people facing the problem. The project does not assume that every unusual connection is malicious; it 
+asks how a team can spot unusual traffic and decide which events justify a response.
+The prototype is a learning and demonstration system. It uses connection-log metadata, a machine-
+learning anomaly detector, a review queue, and a simulated rule workflow. Its design places an 
+administrator between detection and response. This separation is important because an anomaly score 
+expresses unusualness relative to learned patterns; it does not prove malicious intent.
+The work is presented under the tagline “React. Restrict. Reassure.” The phrase summarizes three 
+intended outcomes: react to changes that deserve attention, restrict only a clearly scoped connection 
+when approved, and reassure administrators through visible duration, reversal, and audit controls.
+
+=== PAGE 5 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  5
+2. Problem Overview
+The problem is not simply that firewalls lack rules. Commercial firewall products already provide 
+substantial prevention, policy management, and response capabilities. The team’s competitive analysis 
+reviewed Palo Alto Networks Next Generation Firewall, Fortinet FortiGate, and Sophos Firewall. It 
+found that these products offer machine-learning or AI-supported protection, integrated response 
+options, or coordinated endpoint containment. The opportunity must therefore be stated more 
+carefully than “existing firewalls do not use AI.”
+For understaffed IT teams, the hypothesized pain point is the effort required to move from an alert to 
+an informed and safe decision. An administrator needs to know what changed, which device and 
+destination are involved, what evidence supports the alert, exactly what a proposed rule would affect, 
+how long it will remain active, and how to reverse it. If these details are scattered across tools or 
+unclear, a team may delay action or make a disruptive decision.
+False positives are an availability risk. A legitimate backup, update, or new application may create 
+unusual traffic. If a system automatically blocks the activity based only on a model score, it could 
+interrupt business operations. Conversely, an alert with no useful context may be ignored. The 
+prototype therefore treats explanation, approval, narrow scope, expiry, and undo as central parts of 
+the problem rather than secondary interface details.
+The target user need is still a hypothesis. The competitive analysis explicitly notes that interviews and 
+product trials are needed to confirm whether small teams experience these pain points and whether 
+the proposed workflow is easier than their current process.
+ Operational challenge: traffic patterns evolve and rules need review.
+ Decision challenge: anomaly evidence must be understandable and tied to a specific proposed 
+action.
+ Safety challenge: mistaken blocks can interrupt legitimate work.
+ Research challenge: validate the assumed needs with real administrators before claiming product-
+market fit.
+
+=== PAGE 6 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  6
+3. Project Goals, Scope, and Users
+The primary goal is to build a prototype that turns changes in network flow patterns into 
+understandable alerts and administrator-approved temporary simulated blocks. The project is 
+intended for security and IT teams with limited time and staffing. It is not designed as a complete 
+enterprise firewall replacement.
+The scope is deliberately narrow. The system analyzes flow metadata, not packet payloads. It uses 
+synthetic normal and suspicious traffic to support repeatable demonstrations. It compares a machine-
+learning detector with simpler connection-count rules. It generates reviewable alerts and supports a 
+simulated decision process. It does not connect to a production firewall, capture live traffic, or enforce 
+packet-level restrictions.
+The team’s stated value proposition emphasizes understandable alerts, less rule-tuning effort, and 
+control over disruption and data collection. The competitive analysis cautions that lower cost and 
+easier setup are hypotheses until measured. Similarly, the prototype’s superiority over commercial 
+workflows has not been demonstrated.
+The named team roles in the competitive analysis are Jaydon Linsey as Technical Lead and feature 
+analysis; Arianna Bell as Facilitator and scribe; Peyton Bethune as Researcher; Chiemela Uzoigwe as 
+Ethics/Constraints Lead and user advocate; and Majesty Milligan as Presenter. These role descriptions 
+are reported as project documentation, not as an independent assessment of each member’s 
+contribution.
+ In scope: synthetic flow data, six features, anomaly scoring, comparative evaluation, alerts, human 
+review, simulated rules, audit history, dashboard, and tests.
+ Out of scope: live traffic capture, real packet enforcement, authenticated production identities, and 
+broad autonomous blocking.
+ Primary users: network/security administrators and IT staff who need to review unusual traffic.
+
+=== PAGE 7 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  7
+4. Research Approach and Competitive Landscape
+The team’s competitive analysis documents vendor research accessed September 23, 2026. It describes 
+capabilities from vendor materials and explicitly states that these are not hands-on benchmark results. 
+Product availability depends on configuration, subscriptions, and connected products. The paper 
+preserves that distinction: vendor documentation can establish that a feature is offered, but it cannot 
+by itself prove real-world effectiveness, affordability, ease of use, or superiority.
+The research considered three commercial products. Palo Alto Networks Next Generation Firewall is 
+described as serving enterprise and hybrid networks, with inline machine learning for threat 
+prevention, application and device visibility with policy recommendations, and centralized 
+management through Strata Cloud Manager. Fortinet FortiGate is described as serving branch, campus, 
+data-center, and hybrid environments, with FortiGuard AI-powered protection, integrated SD-WAN, 
+and automation stitches. Sophos Firewall is described as offering Active Threat Response, Security 
+Heartbeat, and network restrictions based on compromised endpoint status.
+Price comparisons were not treated as settled. The competitive analysis found no comparable fixed 
+dollar price for Palo Alto or Fortinet and noted that Sophos purchasing is quote-based. It also did not 
+verify comparable independent user ratings. Rather than inventing values, the team recorded those 
+limitations.
+The research method is qualitative and use-case-specific. The matrix uses strong, partial, and 
+unestablished labels. “Unestablished” means the reviewed sources did not establish a capability or 
+workflow; it does not mean the product lacks it. This careful framing is important when presenting the 
+project to technically informed audiences.
+
+=== PAGE 8 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  8
+5. Competitive Analysis Findings
+The analysis concludes that commercial products already combine threat prevention, policy 
+enforcement, and coordinated response. Palo Alto’s documented strengths include inline prevention 
+and policy controls. FortiGate includes configured response actions and integrated networking. Sophos 
+offers coordinated containment through endpoint health and connected products. These capabilities 
+mean that AI detection or automation alone is not a defensible point of differentiation.
+The opportunity identified by Team Down South is a more direct and understandable workflow for 
+small teams: show why a traffic pattern is unusual, preview the exact scope of a proposed block, 
+require approval, set a visible expiry, and provide an undo action. The project also proposes starting 
+with one flow source and one rule adapter rather than attempting broad integrations immediately.
+The analysis identifies three opportunity gaps. First, understanding before action: pair an anomaly 
+with its normal baseline, contributing measurements, and affected service. Second, safe response with 
+less manual work: combine approval, narrow temporary rules, expiry, and rollback in one flow. Third, 
+practical deployment with limited data: start with metadata already available and make retention and 
+baseline updates visible.
+These are proposed opportunities, not proven competitor omissions. The team has not completed 
+customer interviews or comparative product trials. The appropriate claim is that the prototype 
+explores a specific combination of explainable review and reversible simulated action.
+ Palo Alto Networks: inline machine learning, application/device visibility, and centralized policy 
+management.
+ Fortinet FortiGate: AI-supported protection, SD-WAN, and configurable event-to-action automation.
+ Sophos Firewall: threat-feed response and endpoint-coordinated containment.
+ Unresolved evidence: comparable total cost, exact approval-plus-expiry workflow, and small-team 
+usability.
+
+=== PAGE 9 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  9
+6. Proposed Value Proposition and Design Principles
+The project’s value proposition is aimed at understaffed IT and security teams. It turns changes in 
+network flow patterns into understandable alerts and administrator-approved temporary blocks, with 
+the aim of reducing rule-tuning effort while keeping control over disruption and data collection. This is 
+a prototype proposition; superiority and savings have not yet been measured.
+Five design principles organize the work. First, explain the anomaly: show measured changes and the 
+baseline used for comparison. Second, preserve human authority: the model raises an alert, while an 
+administrator decides whether to act. Third, constrain the action: define source, destination, protocol, 
+and destination port rather than blocking an entire host or subnet by default. Fourth, make actions 
+reversible: include a duration, expiry, and undo path. Fifth, make the system inspectable: preserve 
+decision history and show what the prototype actually did.
+These principles are also safeguards against overclaiming. The interface should describe an anomaly 
+score as a measure of unusualness, not as a probability that an attack occurred. A simulated rule 
+should be labelled simulated. A rule should not be shown as applied until the simulation confirms the 
+state change. The documentation also recommends keeping existing firewall policy active if the model 
+fails and protecting the management path.
+The design defers full payload inspection, broad autonomous blocking, and many vendor connectors. 
+This keeps the first version feasible and aligned with the team’s metadata-based approach.
+
+=== PAGE 10 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  10
+7. Prototype Architecture
+The prototype follows a staged architecture. Traffic records are read and validated before feature 
+extraction. The feature pipeline creates aggregate measurements over defined windows. The detector 
+scores those windows and the evaluation pipeline compares the result with simpler baselines. Alerts 
+then move to a review interface. A human decision may create a simulated rule record, which can be 
+rejected, undone, or expired. Audit events preserve the sequence.
+The system’s inference is outside the live forwarding path. This is consistent with the project’s stated 
+asynchronous analysis approach and avoids positioning the model as an inline packet filter. It also 
+means that the prototype is not an instantaneous containment system. Collection, analysis, and 
+administrator review introduce delay.
+The weakness document states that simulated rules are stored in SQLite. The current implementation 
+therefore demonstrates state management and review workflow, not the ability to install a rule on a 
+real firewall. A future adapter would need to validate rule scope, confirm installation, and handle 
+application or removal failures.
+Input validation is an important boundary in the architecture. The parser checks required fields, 
+address formats, ports, timestamps, and nonnegative traffic measurements. It rejects conflicting 
+duplicate flow identifiers and validates the file before writing alerts. This helps prevent malformed 
+data from creating misleading evidence or partially processed alert collections.
+Figure 1. Conceptual architecture based on the documented prototype. The rule store is simulated; no live packet enforcement is 
+present.
+
+=== PAGE 11 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  11
+
+=== PAGE 12 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  12
+8. Data Collection and Synthetic Traffic
+The prototype uses connection-log or flow metadata rather than packet contents. The project 
+presentation describes reading connection logs to learn the network’s usual traffic patterns. The 
+feature and weakness documents describe synthetic traffic generation for repeatable demonstrations 
+and acknowledge that the included scenarios are deliberately simple.
+Synthetic data is useful during early development because the team can create controlled normal and 
+suspicious patterns, repeat experiments, and test expected outcomes without exposing real 
+organizational traffic. It also supports predictable demonstrations. However, synthetic data is not a 
+substitute for representative operational traffic. Patterns created by the team may be easier to separate 
+than the messy mixture of legitimate and malicious activity found in real networks.
+The weaknesses document notes that the included scenarios do not represent the full range of 
+legitimate activity or attacks. Results on these fixtures may not generalize to another network. A next 
+evaluation should use independently collected lab sessions with reviewed labels and a wider variety of 
+benign workloads.
+Metadata-only analysis reduces the need to inspect payload content, but metadata can still be sensitive. 
+Source and destination addresses, timing, volume, and communication patterns may reveal 
+information about users or systems. The project’s competitive analysis recommends restricting access 
+and using a short configurable retention period. Privacy safeguards should therefore apply even when 
+payload inspection is excluded.
+ Current input: synthetic flow records / CSV replay.
+ Current benefit: repeatability, controlled test cases, and safer demonstrations.
+ Current limitation: representativeness and external validity are unproven.
+ Privacy note: metadata can still reveal sensitive operational patterns.
+
+=== PAGE 13 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  13
+9. Feature Engineering: Six Traffic Features
+The model uses six traffic features: connection count, bytes, packets, mean flow duration, unique 
+destinations, and unique destination ports. Together, these measurements describe several aspects of 
+network behavior rather than relying only on traffic volume.
+Connection count measures how many connections occur in the aggregation window. Bytes and 
+packets describe the amount and shape of transferred traffic. Mean flow duration captures the average 
+length of connections. Unique destinations measures destination diversity, while unique destination 
+ports measures service or port diversity. A sudden increase in destination diversity, for example, may 
+be more informative than a simple increase in repeated connections to one familiar service.
+The weakness document emphasizes that these six features are broad indicators, not a complete 
+representation of network context. They omit TCP flags, DNS activity, and application information. 
+Suspicious and legitimate activity can therefore produce similar aggregate measurements. Adding 
+metadata may improve review context, but the team would need to assess collection cost and privacy 
+implications.
+Feature definitions and windowing choices must remain consistent across training, validation, and test 
+data. If a feature is calculated differently during evaluation or deployment, model scores may no longer 
+be comparable. The documentation’s emphasis on a frozen evaluation pipeline and reproducible 
+artifacts supports this requirement.
+ Connection count
+ Bytes transferred
+ Packets transferred
+ Mean flow duration
+ Unique destinations
+ Unique destination ports
+
+=== PAGE 14 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  14
+10. Isolation Forest Detection
+Isolation Forest is the machine-learning method used to identify unusual traffic patterns. The project 
+describes it as flagging observations that differ from learned normal behavior. In the presentation 
+example, a device suddenly connecting to far more destinations than usual is offered as an illustrative 
+pattern.
+Anomaly detection differs from supervised classification. The detector does not inherently prove that a 
+particular observation is malicious. It identifies observations that are relatively unusual under the 
+learned distribution. This is why the project documentation explicitly warns that an anomaly score 
+measures unusualness and is not a probability of malicious intent.
+The model is one part of a broader decision system. It produces a score; the evaluation process applies 
+a threshold; an alert presents evidence; and an administrator decides whether to approve a simulated 
+rule. The model should not independently activate a block. This separation reduces the chance that an 
+unusual but legitimate event directly causes a disruptive action.
+The team also documents controlled baseline learning as a priority. It proposes alert-only operation 
+first, administrator review of candidate training windows, exclusion of incidents, model versioning, 
+and retention of a prior model for rollback. Automatically treating every unblocked event as safe could 
+absorb attack traffic into the baseline and degrade detection.
+
+=== PAGE 15 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  15
+11. Training, Validation, and Test Design
+The project separates training, validation, and test data. Training data is used to fit the model. 
+Validation data is used to select the alert threshold and tune choices. The final test partition is held out 
+for evaluation after the pipeline is frozen. The weakness document further specifies distinct sessions 
+and chronological partitions.
+Chronological separation matters because network observations collected close together may be highly 
+related. If similar or duplicated windows appear in both training and test partitions, measured 
+performance can be inflated. The documentation says the checks require distinct sessions and 
+chronological training, validation, and test partitions. It also states that threshold selection uses 
+validation data, while final evaluation uses a frozen pipeline on later test data.
+Labels, IP addresses, and session identifiers stay outside the model inputs. This feature isolation is 
+intended to prevent the model from learning shortcuts tied to synthetic scenario labels or collection 
+identities. It does not guarantee generalization; independent and representative test data are still 
+necessary.
+Reproducibility measures include fixed randomness, dataset hashes, and saved model metadata. The 
+saved artifact includes thresholds and partition provenance, helping reviewers connect a model to its 
+training and validation inputs. Results still depend on a compatible software environment and well-
+documented preprocessing.
+ Train: fit the detector on the designated training partition.
+ Validate: select the alert threshold and assess tuning choices.
+ Freeze: preserve preprocessing, model, and threshold choices.
+ Test: evaluate once on later held-out data and report the complete metrics.
+ Keep labels, addresses, and session identifiers out of model inputs.
+
+=== PAGE 16 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  16
+12. Baselines and Evaluation Metrics
+The team compares Isolation Forest with a fixed connection-count threshold and a tuned connection-
+count threshold. This is an important design choice: a more complex model should be evaluated against 
+a simple method that may already solve part of the problem. If the machine-learning model does not 
+provide a meaningful improvement, the simpler baseline may be preferable.
+Precision measures the proportion of flagged observations that are actually suspicious under the test 
+labels. Recall measures the proportion of suspicious observations that are detected. F1 combines 
+precision and recall into a single harmonic-mean measure. False alerts count benign observations 
+incorrectly flagged, while missed suspicious samples count suspicious observations not detected.
+These metrics represent different operational tradeoffs. High recall may be desirable when missing a 
+suspicious pattern is costly, but it can produce more false alerts and increase administrator workload. 
+High precision may reduce noise, but can miss more suspicious activity. The threshold should be 
+selected with the intended use case in mind and only on validation data.
+The project materials state that the prototype reports precision, recall, F1 score, false alerts, and missed 
+suspicious samples. They do not provide numerical results in the supplied summary materials. This 
+paper therefore describes the evaluation design without inventing scores or claiming that Isolation 
+Forest outperformed the baselines.
+ Precision = true positives / (true positives + false positives).
+ Recall = true positives / (true positives + false negatives).
+ F1 = harmonic mean of precision and recall.
+ False alerts = benign test samples flagged as anomalous.
+ Missed suspicious samples = suspicious test samples not flagged.
+
+=== PAGE 17 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  17
+13. Alert Generation and Evidence
+Detection results become reviewable alerts. The dashboard’s alert table is described as showing source 
+IP addresses, traffic windows, anomaly scores, and validation cutoffs. Traffic evidence includes 
+connection, destination, and port counts. This is intended to make the reason for an alert more 
+concrete than a score alone.
+The competitive analysis proposes that an administrator should be able to see the baseline period, 
+contributing measurements, affected service, and the exact traffic that a proposed rule would affect. 
+The prototype’s feature list describes alerts with anomaly scores and supporting traffic evidence. The 
+current materials do not establish that every proposed contextual field is implemented in the 
+dashboard; the paper distinguishes implemented dashboard fields from broader design 
+recommendations.
+Alert wording should avoid declaring an attack unless there is independent evidence. A suitable 
+statement is that the observed pattern is unusual compared with the selected baseline. An example in 
+the competitive analysis shows 120 connections in five minutes compared with a usual range of 5 to 15, 
+but those values are illustrative design values, not measured prototype results.
+Grouping duplicate alerts and comparing baseline-versus-current graphs were proposed ideation 
+concepts. They should be considered future interface enhancements unless verified in a later 
+implementation.
+
+=== PAGE 18 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  18
+14. Administrator Review and Rule Lifecycle
+The review workflow preserves human authority. A reviewer inspects the alert and evidence, chooses 
+whether to approve or reject the proposal, and can provide a reason for dismissal. If approved, the 
+system creates a simulated rule scoped by source IP, destination IP, protocol, and destination port. The 
+duration is selected from the dashboard’s available options: 15 seconds, 60 seconds, or 5 minutes.
+The lifecycle includes proposal, decision, activation, active period, undo or expiry, and audit history. 
+The active-rules display shows scope, reviewer label, and expiry time. Live countdowns help the 
+reviewer see how long the simulated action remains active. Undo reverses an active simulated block. 
+Expiry marks temporary rules expired when the duration ends.
+The weakness document identifies a limitation in the command-line implementation: expired rules 
+reconcile only when a database CLI command runs. The later dashboard additions describe expiry 
+cleanup while the dashboard server runs, even if the browser closes. This distinction matters. Server-
+side cleanup while the server is running is an improvement over browser-dependent expiry, but it does 
+not establish that cleanup survives a server outage or restart unless that behavior is separately tested.
+Reviewer names are audit labels rather than authenticated logins. The system records the name 
+supplied by the user; it does not verify identity. A production version would require authentication, 
+authorization, and stronger protection for audit records.
+Figure 2. The five-stage process shown in the team presentation: Collect, Learn, Flag, Review, React.
+
+=== PAGE 19 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  19
+15. Browser Dashboard Design
+The browser dashboard turns the prototype’s workflow into a presentation-friendly interface. Its alerts 
+table shows source IPs, traffic windows, anomaly scores, and validation cutoffs. A traffic-evidence area 
+displays connection, destination, and port counts. A destination-scope selector lets the reviewer choose 
+the specific destination included in a proposed rule.
+The dashboard includes a reviewer-name field, Approve and Reject buttons, and a duration selector 
+offering 15 seconds, 60 seconds, or 5 minutes. The active-rules area shows rule scope, reviewer label, 
+and expiry time. Live countdowns and an Undo button make the temporary nature of the action visible. 
+A decision-history area displays timestamped events.
+Automatic refresh occurs every second. The server performs expiry cleanup while the dashboard 
+server is running, even if the browser closes. Summary counters show pending alerts, active simulated 
+blocks, test windows, and synthetic precision/recall. Optional saved session data is supported through 
+the --data-dir option. Local request protections check host, origin, and session token.
+These protections are local request safeguards; they should not be described as a complete production 
+security architecture. The dashboard is a local prototype interface. A deployment exposed to a network 
+would need a formal threat model, robust authentication and authorization, secure secret handling, 
+transport protection, and hardened operational controls.
+Figure 3. Conceptual dashboard layout illustrating the documented alert queue, evidence, review controls, active rules, countdown, 
+undo, counters, and history. Values are illustrative.
+
+=== PAGE 20 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  20
+16. Security, Privacy, and Responsible Use
+The project identifies false positives, privacy and availability, and baseline integrity as core safeguard 
+areas. It recommends beginning in alert-only mode, requiring administrator approval for every block, 
+and using rules that expire and can be reversed. These controls limit the consequences of a mistaken 
+detection.
+Privacy is addressed by using flow metadata rather than payload inspection and keeping model scoring 
+outside the live traffic path. This does not make metadata harmless. Access should be restricted, 
+retention should be short and configurable, and the team should consider whether source/destination 
+information or communication patterns reveal sensitive operations.
+Baseline integrity is another concern. Biased or manipulated traffic can distort the learned baseline. 
+The team proposes reviewed updates and testing how those updates affect detection quality. The 
+competitive analysis recommends excluding incidents from candidate training windows, versioning 
+models, and retaining a previous model for rollback. These practices reduce poisoning exposure but do 
+not eliminate evasion or false positives.
+Availability safeguards include keeping existing firewall policy active if the model fails, using 
+independent rule-expiry cleanup, and protecting the management path. Before any real enforcement is 
+considered, the team should test failure cases: collector outage, malformed input, model crash, rule 
+application failure, expiry failure, server restart, and loss of management connectivity.
+Audit integrity remains limited. The weakness document notes that someone with sufficient access to 
+the SQLite database can modify audit records, and the implementation does not detect such changes. 
+Restricted access and an independently protected logging destination are recommended 
+improvements.
+
+=== PAGE 21 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  21
+17. Testing, Verification, and Reproducibility
+The project package reports 18 passing automated tests. The materials also state that setup instructions, 
+a presentation walkthrough, verification results, and a downloadable ZIP are included. The tests 
+support confidence that the documented prototype behaviors pass the included test suite; they do not 
+prove that the system is secure or effective on a real network.
+The weakness document describes several quality controls: input validation, conflicting duplicate 
+detection, repeat-request handling, reproducible results, separate data partitions, and reversible 
+simulated actions. Repeat-request handling prevents duplicate actions when the same request 
+identifier is reused. Reusing an identifier with different parameters produces an error, reducing 
+ambiguity and accidental duplication.
+Input validation checks required fields, address formats, ports, timestamps, and nonnegative traffic 
+measurements. The file is validated before alerts are written. Reproducibility is supported by fixed 
+randomness, dataset hashes, model metadata, saved thresholds, and partition provenance.
+A strong next test plan should include both normal and adversarial cases. It should verify that 
+malformed records are rejected, duplicate identifiers behave consistently, approval creates only the 
+requested scope, rejection creates no active rule, undo removes only the prototype-created rule, expiry 
+is recorded, and failed cleanup is visible. Model evaluation should use labeled held-out sessions and 
+report confusion counts as well as summary metrics.
+ Reported status: 18 automated tests passed.
+ Repeatability: fixed randomness, dataset hashes, model metadata, and partition provenance.
+ Input safety: validate before alert creation and reject conflicting duplicate flow identifiers.
+ Action safety: test approve, reject, undo, expiry, and repeat-request behavior.
+ Evidence boundary: test success does not establish production readiness.
+
+=== PAGE 22 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  22
+18. Progress Timeline After Midterm
+The source materials do not provide a dated task log for every development activity. The timeline 
+below is therefore a reconstructed, approximate sequence based on the documented project phases 
+and the completed features described in the November 2026 materials. It should be presented as an 
+estimated post-midterm progression, not as a verified day-by-day record.
+After the midterm period, the team consolidated the problem definition and competitor research, then 
+narrowed the opportunity to explainable anomaly review and reversible administrator-approved 
+action. Work then moved into the data and model pipeline, followed by the alert and simulated-rule 
+workflow. The browser dashboard and integrated demonstration brought those components together. 
+The final package added automated verification, setup documentation, and a presentation 
+walkthrough.
+The sequence is useful for communicating how the project matured from research into a working 
+prototype. If the team has commit history, meeting notes, task-board records, or dated submissions, 
+those should replace or refine these approximate labels before a formal progress audit.
+Figure 4. Approximate post-midterm timeline reconstructed from the project materials; dates and sequencing should be verified 
+against team records.
+
+=== PAGE 23 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  23
+Approximate period Progress milestone Evidence in project materials
+Late September Competitive research and problem framing Vendor comparison; target user need; project roles
+Early October Define gaps and select prototype direction Explainability, approval, expiry, rollback, metadata-only scope
+Mid October Build synthetic data and feature pipeline Six traffic features; synthetic normal/suspicious samples
+Late October Train and evaluate detector Isolation Forest; separate partitions; fixed/tuned baselines
+Early November Connect alerts to review and simulated actions Scoped proposals; approve/reject; undo; expiry; audit history
+Mid November Integrate dashboard and package the demo Browser dashboard; terminal walkthrough; 18 passing tests; setup package
+
+=== PAGE 24 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  24
+19. Demonstration Walkthrough
+The presentation demonstration should tell one continuous story. Begin with the dashboard in alert-
+only mode and explain that the data is synthetic. Show the alert queue and select one anomaly. Point 
+out the source IP, time window, anomaly score, validation cutoff, and supporting traffic evidence. 
+Explain that the score means unusualness, not confirmed malicious activity.
+Next, inspect the proposed rule. Select the destination scope and explain the protocol and destination 
+port. Enter a reviewer label and choose a short duration. Before approval, state exactly what the 
+simulated rule will cover. Approve the proposal and show the active-rules panel. The countdown 
+makes the temporary duration visible. Use Undo to reverse the active simulated rule, or allow the rule 
+to expire and show the resulting history event.
+The terminal demonstration offers a second view of the same concept. It shows detection, alert 
+creation, scripted approval, simulated block, undo, and expiry in one run. The dashboard is more 
+effective for showing human review and visual feedback, while the terminal sequence is useful for 
+explaining the end-to-end logic.
+Do not describe the demonstration as blocking a real attack or protecting a live network. A precise 
+explanation is that the prototype detects unusual patterns in synthetic flow data and demonstrates a 
+human-approved, reversible simulated rule workflow.
+ 1. State the scope: synthetic traffic and simulated enforcement.
+ 2. Show the alert queue and evidence.
+ 3. Explain why the event is unusual without calling it a confirmed attack.
+ 4. Preview the narrow rule scope and duration.
+ 5. Approve or reject as the administrator.
+ 6. Show active rule, countdown, and undo.
+ 7. Show expiry and audit history.
+ 8. Close with the 18-test result and current limitations.
+
+=== PAGE 25 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  25
+20. Limitations and Risks
+The most important limitation is that traffic is synthetic. The prototype has not been validated on 
+independent production-like traffic. Synthetic scenarios may omit unusual benign workloads and 
+diverse attack behaviors. As a result, precision, recall, and false-alert rates on synthetic data should not 
+be treated as expected real-world performance.
+The second limitation is simulated enforcement. Rules are stored as simulated records rather than 
+installed in a real firewall. The project has not demonstrated that a firewall accepts, applies, or removes 
+the intended rule. A real integration would require a sandbox connector, exact scope validation, 
+confirmation of application, safe cleanup, and failure handling.
+The third limitation is offline processing. The weakness document says the project replays CSV files 
+rather than continuously collecting and scoring live network observations. This limits timely detection 
+and leaves unresolved how a live collector would handle late records, missing observations, and 
+collector outages.
+Other limitations include five-minute aggregation windows, a single shared baseline across different 
+device roles, omitted traffic context such as TCP flags and DNS activity, no drift monitoring or 
+scheduled retraining, unauthenticated reviewer labels, command-dependent expiry in the earlier CLI 
+implementation, and mutable SQLite audit records. The later dashboard improves expiry behavior 
+while its server runs, but robust restart recovery and tamper-evident audit logging remain future 
+work.
+ Synthetic data only; generalization is unknown.
+ Simulated rule records only; no real packet enforcement.
+ CSV replay rather than live traffic collection.
+ Five-minute windows can hide short bursts and event ordering.
+ One shared baseline may not fit servers, workstations, and backup hosts.
+ No authenticated reviewer identities or tamper-evident audit log.
+ Drift monitoring and automated, reviewed retraining are not implemented.
+
+=== PAGE 26 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  26
+21. Future Work and Recommendations
+The next development phase should prioritize evidence that the workflow is useful and safe, rather 
+than adding features indiscriminately. The competitive analysis proposes recruiting five IT or security 
+administrators for a formative lab study. Participants would review a benign traffic spike, a suspicious 
+connection pattern, and a mistaken block that they must reverse. The team would measure time to 
+decision, correct interpretation of rule scope, unsafe approvals, and recovery success.
+The proposed usability targets are at least four of five participants completing approval and undo 
+without assistance, and all participants identifying the rule’s scope and expiry. These are proposed 
+targets, not achieved results. A five-person study can reveal usability problems but cannot establish 
+security effectiveness.
+Separately, replay labeled traffic to measure precision, recall, false blocks, processing delay, and 
+successful rule expiration. Test model outage and contaminated training windows. Add role-specific 
+baselines only where there is enough representative benign data. Investigate shorter or multiple 
+aggregation windows to understand whether five-minute windows miss useful patterns.
+Before connecting a real firewall, implement authenticated reviewer identities and permissions, 
+independently protected audit logs, a real rule adapter in a sandbox, verified rule installation and 
+removal, robust expiry after restarts, and explicit failure states. Keep production firewall policy 
+independent of the model and preserve a safe fallback if the model or dashboard fails.
+ Run formative usability tests with administrators.
+ Evaluate on independent, labeled lab sessions and diverse benign workloads.
+ Measure detection quality, false blocks, latency, and expiry reliability.
+ Add role-specific baselines and drift monitoring only with sufficient data.
+ Implement authenticated reviewers and protected audit storage.
+ Test a sandbox firewall connector before any production integration.
+
+=== PAGE 27 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  27
+22. Conclusion
+Team Down South’s Adaptive Firewalls project responds to a practical network-security challenge: 
+administrators need to recognize unusual traffic without unnecessarily interrupting legitimate activity. 
+The project’s strongest design choice is its separation of detection from enforcement. Isolation Forest 
+identifies unusual patterns; evidence-backed alerts support review; and an administrator decides 
+whether to activate a narrowly scoped temporary simulated rule.
+The prototype combines six traffic features, synthetic data generation, separate training/validation/test 
+partitions, comparisons with connection-count baselines, evaluation metrics, alert generation, input 
+validation, repeat-request handling, reversible simulated actions, audit history, a browser dashboard, 
+and a terminal demonstration. The package reports 18 passing automated tests and includes setup and 
+presentation materials.
+The project’s competitive analysis also produces a useful strategic conclusion: commercial firewalls 
+already provide machine-learning detection and automated or coordinated response. The project 
+should not claim uniqueness because it uses AI. Its proposed differentiation is a clearer and more 
+controllable review workflow for teams with limited time, with the understanding that this advantage 
+remains to be validated.
+The appropriate conclusion is measured. The prototype demonstrates a coherent administrator 
+workflow and a foundation for controlled experimentation. It does not yet demonstrate real-world 
+detection accuracy, live network monitoring, or real packet enforcement. The next step is to validate 
+usability and detection on independent lab data, strengthen identity and audit controls, and only then 
+test a real firewall adapter in a sandbox.
+
+=== PAGE 28 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  28
+References
+References below distinguish the team’s internal project artifacts from vendor documentation cited in 
+the competitive analysis. Vendor sources were recorded as accessed September 23, 2026 in the team’s 
+competitive analysis. The paper does not claim that vendor materials are independent performance 
+benchmarks.
+
+=== PAGE 29 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  29
+ID Reference
+[A]
+Team Down South. (2026). Team DownSouth 
+Adaptive Firewall: Competitive Analysis for 
+Prototype Development. Internal project 
+document. Research accessed September 23, 
+2026.
+[B]
+Team Down South. (2026). Adaptive Firewalls: 
+Project Strengths and Weaknesses. Internal 
+project document.
+[C]
+Team Down South. (2026). Adaptive Firewalls: 
+React. Restrict. Reassure. Project presentation, 12 
+slides. Internal project presentation.
+[D]
+Team Down South. (2026). AI Firewall Prototype: 
+Features Completed and Dashboard 
+Specifications. Project feature summary supplied 
+by the team.
+[1]
+Team Down South Project Pitch. User-provided 
+PDF, pages 1–2, cited by the competitive analysis 
+as the basis for target users, flow-log learning, 
+Isolation Forest, approval, temporary rules, and 
+risks. Full bibliographic details were not 
+supplied.
+[2]
+Palo Alto Networks. (n.d.). PAN-OS 10.0 and ML-
+powered next-generation firewall. 
+https://www.paloaltonetworks.com/products/new
+/pan-os-10-0
+[3]
+Palo Alto Networks. (n.d.). NGFW compatible 
+subscriptions. 
+https://docs.paloaltonetworks.com/ngfw/getting-
+started/ngfw-compatible-subscriptions
+[4]
+Fortinet. (n.d.). FortiGate next-generation 
+firewall. https://www.fortinet.com/products/next-
+generation-firewall
+[5]
+Fortinet. (n.d.). Creating automation stitches. 
+FortiGate 7.4.6 Administration Guide. 
+https://docs.fortinet.com/document/fortigate/7.4.6
+/administration-guide/351998/creating-
+automation-stitches
+[6]
+Sophos. (n.d.). Sophos Firewall Active Threat 
+Response. https://docs.sophos.com/nsg/sophos-
+firewall/21.0/help/en-us/webhelp/onlinehelp/
+AdministratorHelp/ActiveThreatResponse/
+index.html
+[7] Sophos. (n.d.). Synchronized Security. 
+https://www.sophos.com/en-us/content/synchroni
+
+=== PAGE 30 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  30
+zed-security
+[8]
+Sophos. (n.d.). How to buy Sophos Firewall. 
+https://www.sophos.com/en-us/products/next-
+gen-firewall/how-to-buy
+
+=== PAGE 31 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  31
+Appendix A. Presentation Talking Points
+Opening: “Our project is Adaptive Firewalls. The goal is to help an IT administrator understand unusual 
+network traffic and decide whether a temporary restriction is justified. Our guiding phrase is React. 
+Restrict. Reassure.”
+Problem: “Network traffic changes. Security teams need to inspect firewall rules and determine 
+whether unusual patterns matter. A false positive can interrupt legitimate work, so detection alone is 
+not enough.”
+Approach: “We read flow metadata, build a baseline, and use Isolation Forest to flag unusual patterns. 
+We compare it with connection-count thresholds and evaluate it on separate synthetic data partitions.”
+Demo: “The dashboard shows an alert and its supporting evidence. The reviewer previews the exact 
+destination and port scope, chooses a duration, and approves or rejects. An approved simulated rule 
+can be undone or allowed to expire. The decision remains in the history.”
+Close: “We have a working prototype package with 18 passing tests. It currently uses synthetic traffic 
+and simulated blocking. Our next step is testing with administrators and independent lab traffic before 
+considering real firewall integration.”
+
+=== PAGE 32 ===
+TEAM DOWN SOUTH  |  ADAPTIVE FIREWALLS
+Team Down South • Prototype Technical Paper  |  32
+Appendix B. Glossary
+ Anomaly: an observation that differs from the learned or expected pattern; not automatically 
+malicious.
+ Baseline: a representation of normal traffic behavior used for comparison.
+ Flow metadata: connection-level information such as addresses, ports, timing, bytes, and packets, 
+without packet payload contents.
+ Isolation Forest: an anomaly-detection algorithm used by the prototype to identify unusual 
+observations.
+ Precision: the share of flagged observations that are labeled suspicious.
+ Recall: the share of labeled suspicious observations that are flagged.
+ F1 score: the harmonic mean of precision and recall.
+ False alert: a benign observation incorrectly flagged.
+ Simulated block: a stored prototype rule state that does not block real network packets.
+ Expiry: the end of a temporary rule’s active period.
+ Undo: an action that reverses an active simulated rule.
+ Audit history: timestamped records of alerts, proposals, decisions, undo actions, and expiry events.
+ Data drift: change in the distribution of normal traffic over time.
+ Baseline poisoning: contamination of the data used to represent normal behavior, potentially 
+causing the detector to learn unsafe patterns.

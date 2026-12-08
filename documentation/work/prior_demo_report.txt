@@ -1,0 +1,85 @@
+TEAM DOWN SOUTH  |  AI FIREWALL PROTOTYPE
+1
+Adaptive AI Firewall
+Demonstration Report
+Team Down South | Prototype milestone: Isolation Forest | October 9, 2026
+Project objective
+Develop an adaptive firewall prototype that identifies unusual network behavior and supports administrator review
+before a temporary block. This demonstration exercises the analysis and alert workflow through a terminal
+interface. Real network blocking is not connected.
+Implementation and demonstration
+The Python prototype uses scikit-learn Isolation Forest to analyze saved flow metadata in five-minute windows for
+each source. Inputs include connection count, bytes, packets, mean flow duration, unique destinations, and
+unique destination ports. Labels and endpoint identities are excluded from the model inputs.
+The demo generates synthetic normal activity, legitimate backup activity, and suspicious connection patterns. It
+trains on 120 benign windows, calibrates alert thresholds on 40 separate validation windows, and evaluates on
+40 held-out test windows. Sessions and time windows are separated between partitions.
+Recorded held-out results
+Detector
+Caught / 16
+suspicious
+False alerts / 24 normal
+F1 score
+Isolation Forest
+16
+0
+1.000
+Tuned connection threshold
+16
+20
+0.615
+Original threshold (>20 flows)
+0
+8
+0.000
+Isolation Forest produced 16 true positives, 24 true negatives, zero false positives, and zero false negatives.
+Precision and recall were both 1.0 for this sample. Both the AI cutoff and the tuned connection-count cutoff were
+selected using validation data, not the final test set.
+Interpretation and scope
+The model distinguished the deliberately simple synthetic patterns better than connection count alone. These
+results demonstrate a working pipeline; they do not establish production accuracy or protection against real
+attacks. The demo created 16 review alerts and no blocking rules.
+Evidence: saved reports/training.json and reports/synthetic_evaluation.json, corroborated by the terminal output supplied for this submission.
+Model ID: 10d386761be7fddc. One observation equals one source over a five-minute window.
+
+TEAM DOWN SOUTH  |  AI FIREWALL PROTOTYPE
+2
+Reproducing the Demo
+Execution steps, observable behavior, and project status
+1. Start the demonstration
+On the development Mac, open Terminal and run the commands below. The project environment and
+dependencies are already installed there.
+cd "/Users/jaybo/The Lab/ChatGPT/AI Firewall"
+.venv/bin/python demo_ml.py
+On another machine, use the project folder on that machine, create a Python virtual environment, and install
+requirements.txt before running demo_ml.py. This PDF is a report; executing the demo requires the project source
+files.
+2. Explain the output
+The terminal first reports the training and validation window counts. It then displays the held-out results for
+Isolation Forest and the two connection-count detectors. Finally, it reports that model alerts entered the review
+workflow without creating rules.
+Trained on 120 benign windows; calibrated on 40 separate windows.
+16 model alerts entered the existing review workflow; no rules created.
+Example anomaly score: 0.6776 | Validation threshold: 0.6361
+The example score exceeds the alert cutoff, so that window is flagged for review. A higher anomaly score means
+more unusual behavior; it is not an attack probability. The standalone demo uses temporary model files and an
+in-memory review database, so its alerts are not retained after exit.
+3. Identify what is implemented
+Implemented in the prototype
+Remaining development
+Flow-log validation and five-minute features; Isolation Forest
+training, scoring, and held-out comparison.
+Collect and label realistic traffic in an isolated, authorized lab;
+evaluate generalization.
+Terminal review workflow; simulated proposals, approvals,
+rejection, undo, expiry reconciliation, and audit history.
+Build an authenticated visual review interface; connect live
+collection and a real lab firewall adapter.
+The ML demo exercises detection and alert creation. The separate demo.py script demonstrates simulated approval, undo, and expiry.
+Reviewer names are currently audit labels rather than authenticated identities; expiry reconciliation runs when commands execute rather than
+through an independent background worker.
+Presentation statement
+“Our team has implemented the detection and simulated response portions of an adaptive AI firewall. The
+prototype learns from benign traffic, flags unusual activity, and supports human review. Our synthetic
+demonstration shows the workflow operating successfully. The next milestone is realistic lab evaluation and
+integration with a visual interface and firewall enforcement.”

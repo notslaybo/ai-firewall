@@ -1,0 +1,4 @@
+18 tests passed: 15 original tests plus 3 HTTP dashboard tests.
+Verified: served assets, ML alerts, approval and retry, undo, rejection, expiry reconciliation, audit history, invalid scope, blank reviewer and cross-origin rejection.
+JavaScript syntax check passed with node --check dashboard.js.
+Browser layout and click interaction were not independently automated.

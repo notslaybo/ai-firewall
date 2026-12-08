@@ -1,0 +1,218 @@
+SLIDE 1
+Adaptive Firewalls
+Team Down South
+TEAM DOWN SOUTH
+Small IT teams need a clearer way to review unusual network activity without disrupting legitimate work.
+Jaydon Linsey    •    Arianna Bell    •    Peyton Bethune
+Chiemela Uzoigwe    •    Majesty Milligan
+SLIDE 2
+The teams caught in the middle
+Target users: understaffed security and IT teams
+TEAM DOWN SOUTH
+02
+Networks keep changing
+Teams must judge alerts while keeping legitimate work running.
+The prototype supports the administrator’s decision.
+SLIDE 3
+Why static defenses fall behind
+Changing traffic and threats increase the amount of review work
+TEAM DOWN SOUTH
+03
+
+Cloud services
+
+Remote users
+
+IoT devices
+
+Firewall rules
+
+IT team review
+Traffic patterns change
+Manual tuning takes time
+Our proposed gap: simpler evidence review and reversible actions for small teams
+SLIDE 4
+The proposed adaptive firewall
+Understand the change before deciding whether to block
+TEAM DOWN SOUTH
+04
+
+Flow metadata
+
+Anomaly model
+
+Administrator
+Local activity
+without payloads
+Reviewed baseline
+and supporting evidence
+Approval before
+a temporary rule
+Isolation Forest flags departures from a learned baseline for human investigation
+SLIDE 5
+How the MVP works
+Five stages connect network observations to a reversible action
+TEAM DOWN SOUTH
+05
+
+Flow logs
+
+Baseline
+
+Detection
+
+Review
+
+Temporary rule
+Collect metadata
+Learn normal patterns
+Score unusualness
+Approve or dismiss
+Confirm and expire
+Only reviewed traffic becomes a candidate for baseline updates
+SLIDE 6
+False positives are the main technical risk
+A legitimate traffic spike can look unusual
+TEAM DOWN SOUTH
+06
+
+Benign backup
+
+Anomaly alert
+
+Human review
+
+Dismiss with reason
+Unusual does not mean malicious
+If a block is mistaken, use immediate undo or automatic expiry.
+SLIDE 7
+Risks and safeguards
+Proposed controls for the lab prototype
+TEAM DOWN SOUTH
+Disruption
+Analyze outside the forwarding path. Preserve existing firewall policy.
+Mistaken blocks
+Require approval for every block. Preview scope and provide expiry and undo.
+Privacy
+Collect flow metadata without payloads. Restrict access and set retention.
+Bad training data
+Review baseline updates, exclude known incidents, and retain a prior model.
+SLIDE 8
+Team roles and contributions
+Responsibility areas based on team roles
+TEAM DOWN SOUTH
+Jaydon Linsey
+Technical lead: feature analysis and prototype architecture
+Arianna Bell
+Facilitator and scribe: requirements and team documentation
+Peyton Bethune
+Researcher: dataset options and evaluation methods
+Chiemela Uzoigwe
+Ethics and user advocate: privacy, safeguards, and usability
+Majesty Milligan
+Presenter: slide organization, speaking notes, and delivery
+SLIDE 9
+Requirements*
+Proposed requirements keep evidence and response controls together
+TEAM DOWN SOUTH
+09
+* Newly added section
+Evidence
+Explain the unusual pattern
+Approval
+Preview scope and duration
+Recovery
+Confirm expiry and undo
+Reliability
+Preserve existing policy
+SLIDE 10
+Design*
+Analysis runs outside the traffic-forwarding path
+TEAM DOWN SOUTH
+10
+* Newly added section
+
+Flow collector
+
+Features
+
+Anomaly model
+
+Review dashboard
+
+Rule adapter
+
+Test firewall
+Approval required
+Independent cleanup verifies expiry and recovery
+SLIDE 11
+Coding*
+Build and test enforcement in stages
+TEAM DOWN SOUTH
+11
+* Newly added section
+
+Replay logs
+
+Review alerts
+
+Simulate rules
+
+Sandbox firewall
+Rule lifecycle
+
+Proposed
+
+Approved
+
+Active
+
+Removed
+Validate permissions and scope. Make retries safe. Test failures and restarts.
+SLIDE 12
+Dataset*
+Proposed allocation of independent lab collection sessions
+TEAM DOWN SOUTH
+12
+* Newly added section
+
+60% training
+
+20% validation
+
+20% test
+Training
+Reviewed benign baseline
+Validation
+Choose the alert threshold
+Final test
+Evaluate the frozen pipeline
+Keep overlapping windows and each scenario run in one partition
+SLIDE 13
+Evaluation*
+Test detection quality and the complete administrator workflow
+TEAM DOWN SOUTH
+13
+* Newly added section
+Detection outcomes
+Suspicious window
+Benign window
+Alert
+No alert
+
+True positive
+
+False positive
+
+False negative
+
+True negative
+Workflow checks
+Approval and exact scope
+
+Expiry, undo, and recovery
+
+Delay and resource use
+
+Five-person usability study
+Report precision, recall, false alerts, and false blocks separately

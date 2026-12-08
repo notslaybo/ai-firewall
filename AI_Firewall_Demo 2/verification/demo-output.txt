@@ -1,0 +1,62 @@
+TEAM DOWN SOUTH — ISOLATION FOREST DEMONSTRATION
+Synthetic data only. All firewall actions remain simulated.
+
+Trained on 120 benign windows; calibrated on 40 separate windows.
+{
+  "model_id": "10d386761be7fddc",
+  "test": {
+    "sessions": [
+      "test-session-0",
+      "test-session-1",
+      "test-session-2",
+      "test-session-3"
+    ],
+    "start": 1790985600.0,
+    "end": 1790997600.0,
+    "windows": 40
+  },
+  "test_sha256": "f5f0f4840c911d7f24a01126f93330dd118f67bc9040c7bb35a5ee454b68b662",
+  "unit": "one alert per source per five-minute window",
+  "isolation_forest": {
+    "tp": 16,
+    "fp": 0,
+    "fn": 0,
+    "tn": 24,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_positive_rate": 0.0,
+    "false_alerts_per_benign_source_hour": 0.0
+  },
+  "tuned_threshold": {
+    "tp": 16,
+    "fp": 20,
+    "fn": 0,
+    "tn": 4,
+    "precision": 0.4444444444444444,
+    "recall": 1.0,
+    "f1": 0.6153846153846154,
+    "false_positive_rate": 0.8333333333333334,
+    "false_alerts_per_benign_source_hour": 10.0
+  },
+  "original_threshold_20": {
+    "tp": 0,
+    "fp": 8,
+    "fn": 16,
+    "tn": 16,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "false_positive_rate": 0.3333333333333333,
+    "false_alerts_per_benign_source_hour": 4.0
+  },
+  "note": "Labels describe supplied scenarios; synthetic results do not establish real-world detection accuracy."
+}
+
+16 model alerts entered the existing review workflow; no rules created.
+Example: Anomaly score 0.6776; validation threshold 0.6361. Higher means more unusual, not an attack probability.
+Before approval: proposed
+After approval: active
+After undo: reversed
+After advancing the demo clock 60 seconds: expired
+All decisions above were scripted; all rules are simulated.

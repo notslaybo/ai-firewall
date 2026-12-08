@@ -1,0 +1,22 @@
+# Local Python environments and generated runtime state
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.sqlite3
+*.sqlite3-*
+*.db
+*.joblib
+dashboard-data/
+# OS metadata and local credentials
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Duplicate distribution archives; expanded source is versioned
+*.zip
+# Document QA renders; final documents and figures are versioned
+**/*render*/

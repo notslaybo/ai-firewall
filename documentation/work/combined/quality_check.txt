@@ -1,0 +1,1 @@
+Verified 20 rendered pages, 22 numbered sections in source order, 6 embedded diagrams and graphs with captions, all 5 group members, and contents references matching rendered pages. Internal PDF used only for pagination and visual QA. Final deliverable is editable DOCX. Original documents preserved.

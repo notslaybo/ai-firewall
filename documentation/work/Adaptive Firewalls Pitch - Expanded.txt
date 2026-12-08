@@ -1,0 +1,216 @@
+SLIDE 1
+
+TEAM DOWN SOUTH
+Adaptive
+Firewalls
+AI-powered protection that learns network patterns and responds dynamically
+
+Project pitch
+Jaydon Linsey- Arianna Bell
+Peyton Bethune- Chiemela Uzoigwe MajestyMilligan
+
+
+Design Thinking 
+SLIDE 2
+
+
+The teams caught
+in the middle
+TARGET USERS
+Security and IT teams manage networks that change faster than their staff can tune firewall rules.
+THE PROBLEM
+Manual monitoring and operational mistakes can undermine network integrity and security.
+
+TEAM DOWN SOUTH
+02
+SLIDE 3
+
+Why static defenses fall behind
+03
+01
+Traffic scale
+Enterprise networks process millions of packets per second across cloud, remote, and IoT environments. Manual tuning and real-time analysis cannot keep pace.
+
+02
+Threat evolution
+Automated, polymorphic, and zero-day techniques can bypass static firewall rules unless controls can recognize previously unseen anomalous behavior.
+The gap grows as both traffic volume and threat variation increase.
+
+TEAM DOWN SOUTH
+03
+SLIDE 4
+
+Human workload amplifies the gap
+04
+74%–88%
+of cybersecurity incidents involve a human element
+
+THOUSANDS
+of automated alerts reach security teams each day
+
+UP TO 30%
+of critical alerts may be missed or ignored
+The source PDF does not include publication years or exact citations for these figures. Verify them before external use.
+
+TEAM DOWN SOUTH
+04
+SLIDE 5
+
+The proposed adaptive firewall
+05
+An always-on AI monitoring layer learns a normal-traffic baseline from flow logs, then flags anomalies for administrator review before temporary blocking.
+
+Baseline learning
+Models normal network behavior instead of relying only on static rules.
+Anomaly detection
+Uses an algorithm such as Isolation Forest to identify unusual activity.
+Controlled response
+Keeps blocking temporary and administrator-approved during the prototype.
+
+TEAM DOWN SOUTH
+05
+SLIDE 6
+
+How the MVP works
+06
+FLOW LOGS
+Network activity
+BASELINE
+Normal traffic
+DETECTION
+Isolation Forest
+REVIEW
+Administrator
+RULE
+Temporary block
+Reviewed traffic periodically updates the baseline.
+
+TEAM DOWN SOUTH
+06
+SLIDE 7
+
+False positives are the main technical risk
+07
+
+RISK
+A mistaken block could disrupt legitimate traffic and normal operations.
+PROTOTYPE SAFEGUARDS
+1
+Test in alert-only mode
+Observe detections before enabling blocking.
+2
+Require administrator approval
+Keep a human decision in the response path.
+3
+Use temporary, reversible rules
+Limit the impact of an incorrect decision.
+
+TEAM DOWN SOUTH
+07
+SLIDE 8
+
+Risks, constraints, and mitigations
+08
+
+TEAM DOWN SOUTH
+08
+SLIDE 9
+
+MVP scope and team
+09
+PROTOTYPE INCLUDES
+01
+Flow-log analysis
+02
+Normal-traffic baseline
+03
+Isolation Forest anomaly detection
+04
+Administrator-approved temporary rules
+05
+Periodic updates from reviewed traffic
+
+TEAM DOWN SOUTH
+Jaydon Linsey
+Technical Lead
+Arianna Bell
+Facilitator
+Peyton Bethune
+Researcher
+Chiemela Uzoigwe
+Ethics / Constraints Lead
+Majesty
+Presenter
+
+TEAM DOWN SOUTH
+09
+SLIDE 10
+Requirements*
+10
+Proposed prototype plan
+01
+Import flow metadata and explain each unusual pattern
+02
+Require approval, rule preview, expiry, and undo
+03
+Keep existing policy active during model failure
+04
+Verify each requirement in an isolated lab
+TEAM DOWN SOUTH
+* Newly added section
+SLIDE 11
+Design*
+11
+Proposed prototype plan
+01
+Collector and feature windows feed the anomaly model
+02
+Dashboard pairs alerts with baseline evidence
+03
+Approval service controls a scoped firewall adapter
+04
+Independent cleanup handles expiry and recovery
+TEAM DOWN SOUTH
+* Newly added section
+SLIDE 12
+Coding*
+12
+Proposed prototype plan
+01
+Separate ingestion, scoring, review, and rule control
+02
+Build replay and alert-only review before enforcement
+03
+Track rule states and make retries safe
+04
+Test failure paths, restart recovery, and permissions
+TEAM DOWN SOUTH
+* Newly added section
+SLIDE 13
+Dataset*
+13
+Proposed prototype plan
+01
+Collect labeled flow metadata in an isolated test network
+02
+Include normal work, benign spikes, and suspicious scenarios
+03
+Split sessions by time into training, validation, and test sets
+04
+Keep labels out of model inputs and reserve the final test set
+TEAM DOWN SOUTH
+* Newly added section
+SLIDE 14
+Evaluation*
+14
+Proposed prototype plan
+01
+Compare detection with a simple threshold baseline
+02
+Measure precision, recall, false alerts, and false blocks
+03
+Verify approval, exact scope, expiry, undo, and recovery
+04
+Test usability with five administrators and report limitations
+TEAM DOWN SOUTH
+* Newly added section

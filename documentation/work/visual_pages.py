@@ -1,0 +1,32 @@
+VISUALS = {
+3:('timeline','Fig. 1. Development milestones documented by retained project artifacts.', '''The dated materials establish three milestones, shown in figure 1. The planning folder contains the original requirements and proposed architecture. The submitted October report records measured synthetic detection and terminal alerts. The November work connects detection to response and adds interactive browser review (Team Down South, Adaptive Firewalls; Adaptive AI Firewall 1–2).
+
+The latest improvements include live approval and rejection, destination-scope selection, reversible simulated rules, expiry countdowns, and decision history. The detection view now emphasizes a readable review label and percentage above cutoff. Alert and history timestamps use Central Time.
+
+These dates identify retained artifacts and documented implementation milestones, not a complete daily activity log. All eighteen automated tests passed during the November documentation review. The original collector, real firewall adapter, and five-person usability study remain proposed work.'''),
+5:('architecture','Fig. 2. Implemented analysis and response workflow. Source: project source code.', '''Figure 2 connects the AI and cybersecurity components. firewall.py validates CSV records, computes five-minute source windows, stores alerts, and manages SQLite rule states. ml.py transforms six features, trains Isolation Forest, selects the cutoff, and scores windows. Prototype.replay links the detector to review evidence (Team Down South, “Core Firewall Implementation”; “Model Implementation”).
+
+The dashboard uses the same Python proposal and decision operations as the terminal scripts. dashboard.py serves the local interface; HTML, CSS, and JavaScript present evidence and submit decisions. The browser does not duplicate the backend’s approval rules.
+
+A dashboard session generates data, trains and calibrates, evaluates the held-out partition, and replays it into alerts at startup. Browser polling updates stored state; it does not capture new traffic. Both the terminal and browser workflows end in simulated database rules. No packet collector or operating-system firewall adapter is connected.'''),
+7:('partitions','Fig. 3. Synthetic dataset allocation. Source: project traffic generator.', '''The generator creates 120 benign training windows and forty windows in each remaining partition (fig. 3). Sessions are disjoint and chronological, using scenario dates from 1–3 October 2026. Validation and testing contain benign and suspicious examples. These dates describe generated traffic, not current browser activity (Team Down South, “Synthetic Traffic Generator”).
+
+Training requires at least thirty benign windows. Six numerical features receive a log1p transformation. Isolation Forest uses 200 trees, automatic sampling and contamination settings, random_state 42, and one job. Labels and endpoint identities remain outside the feature matrix.
+
+The saved bundle records feature names, format, library version, thresholds, dataset hashes, provenance, baseline ranges, and the estimator. Loading rejects a mismatched schema or scikit-learn version. The metadata hash identifies the model but does not authenticate it. Retraining occurs explicitly; there is no online baseline-update loop (Team Down South, “Model Implementation”).'''),
+8:('score','Fig. 4. Example score and cutoff. Source: recorded demonstration output.', '''The application negates score_samples so larger values mean more unusual traffic. It generates an alert only when the score is strictly greater than the selected cutoff. Equality does not trigger review (Team Down South, “Model Implementation”).
+
+Validation selects the cutoff by maximizing F1, then preferring fewer false positives and a higher threshold when tied. The final test labels do not select it. The connection-count baseline is tuned through the same procedure.
+
+Figure 4 shows the dashboard’s readable margin: 100 × (score − cutoff) / cutoff. A score of 0.6776 against 0.6361 is approximately 6.5 percent above cutoff. This is numerical distance, not attack probability, confidence, or severity. Raw values remain visible. Baseline comparisons describe differences but do not establish which feature caused the decision. There are no validated low, medium, or high threat bands (Team Down South, “Dashboard Implementation”).'''),
+9:('results','Fig. 5. Detection outcomes on synthetic test windows. Source: demonstration report.', '''The test partition contains sixteen suspicious and twenty-four benign windows. Isolation Forest detects all sixteen suspicious windows without a false alert in this sample. Precision, recall, and F1 are 1.000. The tuned count rule detects all suspicious windows but creates twenty false alerts; its precision is 0.444 and F1 is 0.615. The fixed rule misses every suspicious window and flags eight benign windows (fig. 5; Team Down South, Adaptive AI Firewall 1).
+
+Precision measures correct alerts among all alerts; recall measures detected suspicious windows among all suspicious windows. F1 balances both. False-positive rate counts false alerts among benign observations. The code also normalizes false alerts by five-minute benign source windows.
+
+These outcomes demonstrate separation of deliberately constructed patterns. They do not establish production accuracy, attack coverage, latency, throughput, or evasion resistance. Independent traffic and repeated experiments remain necessary.'''),
+10:('lifecycle','Fig. 6. Simulated rule transitions. Source: core firewall implementation.', '''An alert becomes a proposal for one destination scope, including source and destination IP, protocol, destination port, source port set to any, and direction. The backend accepts durations from one to 3,600 seconds; the browser offers fifteen, sixty, or 300 seconds (Team Down South, “Core Firewall Implementation”).
+
+Figure 6 shows the permitted transitions. Proposals have no expiry until approval makes them active. Rejection ends a proposal; undo reverses an active rule; elapsed time permits expiry. Conflicting request-identifier reuse and invalid state transitions are rejected. Repeated decisions already in their target state are returned without reapplying the action.
+
+All states describe database records. Active does not confirm that a firewall installed a rule or blocked packets. A real adapter would need installation checks, removal checks, limited privileges, and recovery when firewall state differs from database state.''')
+}

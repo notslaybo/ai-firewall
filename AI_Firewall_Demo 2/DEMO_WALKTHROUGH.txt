@@ -1,0 +1,20 @@
+TEAM DOWN SOUTH - LIVE DASHBOARD WALKTHROUGH
+
+1. Run .venv/bin/python dashboard.py and open http://127.0.0.1:8765.
+2. Explain: synthetic traffic; Isolation Forest; simulated rules.
+3. Show alert scores and the validation cutoff. Scores are not probabilities.
+4. Enter a reviewer name and choose a 15-second duration.
+5. Select a destination scope and approve the alert.
+6. Show the active rule and click Undo.
+7. Reject another alert and show the recorded decision in history.
+8. Approve a third alert and wait 15 seconds for automatic expiry.
+9. Show the audit history with approval, undo, rejection and expiry events.
+
+What changed: real browser review decisions replaced scripted decisions
+for the dashboard. Added active-rule countdowns, background reconciliation
+while the server runs, and a visible audit history.
+
+Limits: no live traffic collection, packet enforcement or login system.
+Synthetic precision and recall do not establish real-world accuracy.
+Terminal demo remains available: .venv/bin/python demo_ml.py
+Tests: .venv/bin/python -m unittest -v
