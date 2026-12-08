@@ -4,6 +4,14 @@ An academic prototype combining Isolation Forest anomaly detection with human re
 
 ## Run the dashboard
 
+**On the presentation Mac:** double-click **Launch AI Firewall.command** in Finder.
+It opens the dashboard in your default browser, reuses an existing demo when
+available, and otherwise starts a fresh temporary session. Keep the launcher’s
+Terminal window open; Control+C stops a server started by that launcher. The
+existing `AiDemo/.venv` environment is required. After cloning onto another Mac,
+complete the setup below once before using the launcher. This is a launcher,
+not a standalone application with bundled dependencies.
+
 Use Python 3.9–3.12 with the pinned dependencies.
 
 ```bash
