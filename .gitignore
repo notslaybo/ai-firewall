@@ -24,3 +24,13 @@ dashboard-data/
 # Local account hashes must never be uploaded
 admin.json
 admin.tmp
+
+# Experimental collector packaging and private capture output
+.collector-venv/
+*.egg-info/
+build/
+dist/
+*.pcap
+*.pcapng
+flows-*.csv
+imported-flows.csv
